@@ -21,6 +21,12 @@ npm start
 
 `npm start` usa la compilación. Ejecuta solo uno de los dos servidores a la vez.
 
+## Calidad y ramas
+
+`codex/desarrollo` integra los sprints y `main` se reserva para producción. El flujo **Calidad SisGym** valida cada push y los pull requests hacia ambas ramas con `npm run typecheck`, `npm test`, `npm run build` y `npm run test:http`. El último comando usa el puerto 3100 de forma predeterminada y prueba la compilación local.
+
+En la revisión del pull request, comprueba que las rutas se ocupen de HTTP, los casos de uso coordinen el negocio y los adaptadores implementen contratos pequeños. La suite automatiza la dirección de dependencias, la sustitución del lector y los casos funcionales definidos.
+
 ## Supabase de desarrollo
 
 1. Confirma que el proyecto visible en el conector corresponde a desarrollo. Inspecciona sus esquemas, extensiones, roles, usuarios (solo conteos) e historial. Aplica los archivos de `supabase/migrations` en orden.

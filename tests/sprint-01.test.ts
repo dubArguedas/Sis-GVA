@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { createLocalDatabase } from '../lib/local-database.ts';
+import { createLocalDatabase } from '../src/modules/diagnostico/infrastructure/local-database.ts';
 
 const db = await createLocalDatabase();
 after(() => db.close());

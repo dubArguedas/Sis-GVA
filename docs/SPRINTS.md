@@ -21,3 +21,10 @@ La compilación de Next.js terminó correctamente. La ruta local respondió HTTP
 - El conector respondió con una lista vacía de proyectos. Quedan pendientes la inspección y aplicación remotas, el aprovisionamiento de cuentas reales de Supabase Auth y la verificación RLS con sus JWT.
 - La política provisional de fin de mes queda documentada para confirmación del dueño del producto.
 - La arquitectura futura conserva Expo, visión y ML en el backlog.
+
+# Sprint 02 · Arquitectura por capas y calidad
+
+- La API de diagnóstico, su caso de uso, la composición y el lector PostgreSQL están separados por responsabilidad.
+- Las pruebas verifican que el lector se pueda sustituir y que las dependencias de aplicación y dominio apunten hacia dentro del módulo.
+- GitHub Actions ejecuta instalación reproducible, tipos, pruebas, compilación y una prueba HTTP contra la aplicación compilada.
+- El flujo corre en cada push y en pull requests hacia `codex/desarrollo` y `main`. La aprobación funcional y el resto de principios SOLID se revisan en el pull request.

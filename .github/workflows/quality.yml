@@ -1,0 +1,31 @@
+name: Calidad SisGym
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main, codex/desarrollo]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Calidad y funcionalidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:http
