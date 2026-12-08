@@ -1,0 +1,23 @@
+# Sprint 01 · Arquitectura y base de datos
+
+## Verificación local
+
+Tres migraciones aplicadas a una base PostgreSQL embebida. La suite ejecuta el seed dos veces y verifica RLS con identidades simuladas de dueño, recepción, entrenador y cliente en diferentes sucursales. Comprueba además vigencia, IMC, asistencia, claves foráneas, confirmación de sesiones, auditoría y revisión de recomendaciones.
+
+La compilación de Next.js terminó correctamente. La ruta local respondió HTTP 200 y devolvió 30 tablas con este inventario de datos ficticios:
+
+| Área | Registros |
+|---|---|
+| Identidad | 3 sucursales, 1 dueño, 3 recepcionistas, 4 entrenadores y 15 clientes |
+| Oferta | 6 planes, 6 precios, 3 promociones y 4 métodos de pago |
+| Operación | 16 membresías (8 activas, 4 vencidas y 4 pendientes al cargar), 11 pagos, 11 comprobantes, 14 movimientos y 7 asistencias |
+| Equipamiento | 6 equipos y 3 mantenimientos |
+| Seguimiento | 30 evaluaciones, 30 mediciones y 15 objetivos |
+| Entrenamiento | 15 ejercicios, 5 rutinas, 15 prescripciones, 5 sesiones y 10 series |
+| Integraciones | 1 detección ficticia, 1 recomendación ficticia y 15 notificaciones |
+
+## Pendientes de aceptación
+
+- El conector respondió con una lista vacía de proyectos. Quedan pendientes la inspección y aplicación remotas, el aprovisionamiento de cuentas reales de Supabase Auth y la verificación RLS con sus JWT.
+- La política provisional de fin de mes queda documentada para confirmación del dueño del producto.
+- La arquitectura futura conserva Expo, visión y ML en el backlog.
