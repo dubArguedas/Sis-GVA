@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { createLocalDatabase } from '../src/modules/diagnostico/infrastructure/local-database.ts';
+import { createLocalDatabase } from './support/local-database.ts';
 
 const db = await createLocalDatabase();
 after(() => db.close());
@@ -18,7 +18,7 @@ async function asUser(sql: string, number: number) {
   });
 }
 
-test('las tres migraciones crean tablas con RLS y el seed es idempotente', async () => {
+test('las migraciones crean tablas con RLS y el seed es idempotente', async () => {
   assert.equal(await count(`select count(*)::int total from pg_tables where schemaname='gym'`), 30);
   assert.equal(await count(`select count(*)::int total from pg_tables where schemaname='gym' and not rowsecurity`), 0);
   const totals = async () => (await db.query(`
@@ -68,6 +68,22 @@ test('acceso de dueño, recepción, entrenadores y clientes por sucursal', async
     await tx.exec('set local role anon');
     await tx.query('select id from gym.branches');
   }), { code: '42501' });
+});
+
+test('el diagnóstico público solo informa el estado y el resumen aplica RLS', async () => {
+  await db.transaction(async tx => {
+    await tx.exec('set local role anon');
+    const { rows } = await tx.query('select public.gym_connection_status() as result');
+    assert.deepEqual(rows, [{ result: { status: 'ok', database: 'supabase' } }]);
+  });
+  await assert.rejects(db.transaction(async tx => {
+    await tx.exec('set local role anon');
+    await tx.query('select public.gym_system_overview()');
+  }), { code: '42501' });
+  const owner = (await asUser('select (public.gym_system_overview())->\'counts\' as counts', 1))[0];
+  const client = (await asUser('select (public.gym_system_overview())->\'counts\' as counts', 9))[0];
+  assert.deepEqual(owner, { counts: { branches: 3, clients: 15, plans: 6, memberships: 16 } });
+  assert.deepEqual(client, { counts: { branches: 1, clients: 1, plans: 6, memberships: 1 } });
 });
 
 test('pase diario admite una sola asistencia y las FK conservan la sucursal', async () => {

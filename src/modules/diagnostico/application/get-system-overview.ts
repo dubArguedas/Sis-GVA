@@ -1,8 +1,4 @@
 export interface SystemOverview {
-  sprint: string;
-  database: string;
-  synthetic_data: boolean;
-  timezone: string;
   counts: Record<string, number>;
   branches: Array<{ code: string; name: string }>;
   plans: Array<{ name: string; duration_unit: string; duration_count: number }>;
