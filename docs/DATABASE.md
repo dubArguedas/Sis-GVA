@@ -10,7 +10,7 @@
 | Entrenamiento | exercises, routines, routine_exercises, workouts, workout_sets |
 | Integraciones y administración | vision_detections, recommendations, notifications, settings, audit_events |
 
-Versiones `20261202000100` (esquema), `20261202000200` (RLS y privilegios) y `20261202000300` (integridad, operaciones, auditoría y vistas). Las vistas `membership_status`, `physical_progress` y `cash_daily` se ejecutan con permisos de quien consulta.
+El historial de SisGym y el repositorio usan las versiones `20261208205127` (esquema), `20261208205133` (RLS y privilegios), `20261208205141` (reglas, auditoría y vistas) y `20261208205243` (diagnóstico). Las vistas `membership_status`, `physical_progress` y `cash_daily` se ejecutan con permisos de quien consulta.
 
 El esquema `private` alberga funciones auxiliares. Las funciones privilegiadas fijan `search_path`. Las políticas utilizan las asignaciones y la identidad de Auth, con acceso de dueño global, acceso operativo por sucursal y acceso de clientes a sus registros autorizados. Las escrituras están limitadas por operación. La auditoría registra actor, objeto, acción y fecha. Los valores sensibles de una fila quedan fuera del evento.
 
