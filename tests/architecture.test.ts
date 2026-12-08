@@ -7,7 +7,6 @@ import { getSystemOverview } from '../src/modules/diagnostico/application/get-sy
 
 test('el caso de uso admite sustituir el lector por un adaptador de prueba', async () => {
   const overview = {
-    sprint: '01', database: 'fixture', synthetic_data: true, timezone: 'America/La_Paz',
     counts: {}, branches: [], plans: [], memberships: [],
   };
   assert.deepEqual(await getSystemOverview({ read: async () => overview }), overview);

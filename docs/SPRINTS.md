@@ -18,7 +18,7 @@ La compilación de Next.js terminó correctamente. La ruta local respondió HTTP
 
 ## Pendientes de aceptación
 
-- El conector respondió con una lista vacía de proyectos. Quedan pendientes la inspección y aplicación remotas, el aprovisionamiento de cuentas reales de Supabase Auth y la verificación RLS con sus JWT.
+- SisGym es el entorno de desarrollo confirmado. Las migraciones se aplicaron y se verificaron 30 tablas con RLS. El aprovisionamiento de cuentas ficticias y la validación con sus JWT requieren la clave de administración de desarrollo.
 - La política provisional de fin de mes queda documentada para confirmación del dueño del producto.
 - La arquitectura futura conserva Expo, visión y ML en el backlog.
 
@@ -28,3 +28,4 @@ La compilación de Next.js terminó correctamente. La ruta local respondió HTTP
 - Las pruebas verifican que el lector se pueda sustituir y que las dependencias de aplicación y dominio apunten hacia dentro del módulo.
 - GitHub Actions ejecuta instalación reproducible, tipos, pruebas, compilación y una prueba HTTP contra la aplicación compilada.
 - El flujo corre en cada push y en pull requests hacia `codex/desarrollo` y `main`. La aprobación funcional y el resto de principios SOLID se revisan en el pull request.
+- La API consulta SisGym en ejecución y el entorno embebido se reserva para pruebas. El conector registró las migraciones por nombre con versiones remotas `20261208205127` (esquema), `20261208205133` (acceso), `20261208205141` (reglas) y `20261208205243` (diagnóstico). Sus versiones de archivo se conservan en el repositorio.
