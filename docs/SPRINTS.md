@@ -21,6 +21,12 @@ La compilación de Next.js terminó correctamente. La ruta local respondió HTTP
 - La política provisional de fin de mes queda documentada para confirmación del dueño del producto.
 - La arquitectura futura conserva Expo, visión y ML en el backlog.
 
+## Cierre de la base en desarrollo
+
+SisGym tiene 37 tablas con RLS y 5 migraciones. El seed conserva 23 cuentas, 15 clientes y 16 membresías. Añade 3 sesiones de caja, 1 cierre, 14 movimientos vinculados, 10 días de rutina, 10 grupos musculares y 1 métrica técnica ficticia. Las vistas de evidencia para producción devuelven cero filas con el seed.
+
+La revisión defensiva cubrió permisos de caja por sucursal, alcance de la vista de asignación de roles, separación de evidencia ficticia y privilegios de las vistas. `npm audit` informó cero vulnerabilidades. El aviso de Supabase sobre la protección contra contraseñas filtradas sigue vigente porque SisGym está en el plan Free y esa función se habilita desde Pro. La revocación de credenciales compartidas en chats requiere gestión desde la cuenta propietaria.
+
 # Sprint 02 · Arquitectura por capas y calidad
 
 - La API de diagnóstico, su caso de uso, la composición y el lector PostgreSQL están separados por responsabilidad.

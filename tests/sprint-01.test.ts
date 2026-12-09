@@ -19,7 +19,7 @@ async function asUser(sql: string, number: number) {
 }
 
 test('las migraciones crean tablas con RLS y el seed es idempotente', async () => {
-  assert.equal(await count(`select count(*)::int total from pg_tables where schemaname='gym'`), 30);
+  assert.equal(await count(`select count(*)::int total from pg_tables where schemaname='gym'`), 37);
   assert.equal(await count(`select count(*)::int total from pg_tables where schemaname='gym' and not rowsecurity`), 0);
   const totals = async () => (await db.query(`
     select (select count(*) from gym.profiles) profiles,
@@ -30,6 +30,48 @@ test('las migraciones crean tablas con RLS y el seed es idempotente', async () =
   await db.exec(await readFile('supabase/seed.sql', 'utf8'));
   assert.deepEqual(await totals(), first);
   assert.equal(await count('select count(*)::int total from gym.clients'), 15);
+});
+
+test('caja restringe la sucursal, concilia el importe y conserva el cierre', async () => {
+  const cash = demo('cash_session', 1);
+  assert.equal((await asUser('select id from gym.cash_sessions', 2)).length, 1);
+  assert.equal((await asUser('select id from gym.cash_sessions', 5)).length, 0);
+  assert.equal((await asUser('select id from gym.cash_sessions', 9)).length, 0);
+  assert.deepEqual(await asUser(`select role_code from gym.user_branch_roles`, 2), [{ role_code: 'reception' }]);
+  await assert.rejects(asUser(`select gym.close_cash_session(${cash},0)`, 3), { code: '42501' });
+  await assert.rejects(asUser(`insert into gym.cash_sessions(branch_id,opened_by)
+    values (${demo('branch',1)},${account(2)})`, 2), { code: '23505' });
+  const [balance] = await asUser(`select expected_amount from gym.cash_session_balances where id=${cash}`, 2);
+  assert.deepEqual(balance, { expected_amount: '545.00' });
+  await assert.rejects(asUser(`insert into gym.cash_movements(branch_id,responsible_id,payment_id,direction,amount,description,cash_session_id)
+    values (${demo('branch',1)},${account(2)},${demo('payment',1)},'income',1,'Prueba',${cash})`, 2),
+  { code: '23514' });
+  await asUser(`select gym.close_cash_session(${cash},545)`, 2);
+  await assert.rejects(asUser(`select gym.close_cash_session(${cash},0)`, 2), { code: '42501' });
+  await assert.rejects(asUser(`insert into gym.cash_movements(branch_id,responsible_id,direction,amount,description,cash_session_id)
+    values (${demo('branch',1)},${account(2)},'expense',1,'Prueba',${cash})`, 2), { code: '23514' });
+});
+
+test('la rutina tiene días con posiciones propias y una asignación visible para el cliente', async () => {
+  const rows = await asUser(`select d.day_number, count(e.id)::int as total
+    from gym.routine_days d join gym.routine_exercises e on e.routine_day_id=d.id
+    group by d.day_number order by d.day_number`, 9);
+  assert.deepEqual(rows, [{ day_number: 1, total: 2 }, { day_number: 2, total: 1 }]);
+  assert.equal((await asUser('select routine_id from gym.routine_assignments', 9)).length, 1);
+  assert.equal((await asUser('select id from gym.routine_days', 2)).length, 0);
+  await assert.rejects(db.query(`insert into gym.routine_exercises(routine_id,exercise_id,
+    position,prescribed_sets,prescribed_reps,routine_day_id)
+    values (${demo('routine',1)},${demo('exercise',1)},9,2,8,${demo('routine',2)})`), { code: '23503' });
+});
+
+test('las métricas conservan el aislamiento y las fuentes excluyen datos ficticios', async () => {
+  assert.equal((await asUser('select id from gym.technique_metrics', 9)).length, 1);
+  assert.equal((await asUser('select id from gym.technique_metrics', 10)).length, 0);
+  await assert.rejects(asUser('select * from gym.training_evidence', 9), { code: '42501' });
+  const workout = demo('workout', 2);
+  await asUser(`select gym.confirm_workout(${workout})`, 10);
+  assert.equal(await count('select count(*)::int total from gym.training_evidence'), 0);
+  assert.equal(await count('select count(*)::int total from gym.technique_evidence'), 0);
 });
 
 test('la vigencia es inclusiva y respeta el calendario y el pase diario', async () => {

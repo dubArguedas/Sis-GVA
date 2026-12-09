@@ -2,17 +2,19 @@
 
 | Área | Tablas en `gym` |
 |---|---|
-| Identidad y sucursales | branches, profiles, staff, staff_branches, clients, client_assignments |
+| Identidad y sucursales | branches, profiles, staff, staff_branches, clients, client_assignments, roles, permissions, role_permissions |
 | Oferta y membresías | plans, plan_prices, promotions, memberships |
-| Finanzas y acceso | payment_methods, payments, receipts, cash_movements, attendance |
+| Finanzas y acceso | payment_methods, payments, receipts, cash_sessions, cash_movements, attendance |
 | Equipamiento | equipment, maintenance |
 | Seguimiento físico | assessments, body_measurements, goals |
-| Entrenamiento | exercises, routines, routine_exercises, workouts, workout_sets |
-| Integraciones y administración | vision_detections, recommendations, notifications, settings, audit_events |
+| Entrenamiento | muscle_groups, exercises, routines, routine_days, routine_exercises, workouts, workout_sets |
+| Integraciones y administración | vision_detections, technique_metrics, recommendations, notifications, settings, audit_events |
 
-El historial de SisGym y el repositorio usan las versiones `20261208205127` (esquema), `20261208205133` (RLS y privilegios), `20261208205141` (reglas, auditoría y vistas) y `20261208205243` (diagnóstico). Las vistas `membership_status`, `physical_progress` y `cash_daily` se ejecutan con permisos de quien consulta.
+El historial de SisGym y el repositorio usan las versiones `20261208205127` (esquema), `20261208205133` (RLS y privilegios), `20261208205141` (reglas, auditoría y vistas), `20261208205243` (diagnóstico) y `20261209165358` (cierre de caja, planificación, permisos y evidencia). Las vistas `membership_status`, `physical_progress` y `cash_daily` se ejecutan con permisos de quien consulta.
 
 El esquema `private` alberga funciones auxiliares. Las funciones privilegiadas fijan `search_path`. Las políticas utilizan las asignaciones y la identidad de Auth, con acceso de dueño global, acceso operativo por sucursal y acceso de clientes a sus registros autorizados. Las escrituras están limitadas por operación. La auditoría registra actor, objeto, acción y fecha. Los valores sensibles de una fila quedan fuera del evento.
+
+`user_branch_roles`, `routine_assignments`, `workout_exercises`, `membership_promotions` y `recommendation_decisions` derivan de las filas operativas. Las vistas de evidencia para integraciones futuras requieren sesiones confirmadas y excluyen las muestras de prueba. `technique_evidence` también exige detecciones confirmadas por el cliente. El catálogo de roles alimenta las políticas de caja y planificación.
 
 ## Diagrama entidad-relación
 
@@ -23,6 +25,9 @@ erDiagram
     PROFILES ||--o| CLIENTS : registra
     PROFILES ||--o{ NOTIFICATIONS : recibe
     STAFF ||--o{ STAFF_BRANCHES : trabaja
+    ROLES ||--o{ STAFF_BRANCHES : clasifica
+    ROLES ||--o{ ROLE_PERMISSIONS : concede
+    PERMISSIONS ||--o{ ROLE_PERMISSIONS : define
     BRANCHES ||--o{ STAFF_BRANCHES : autoriza
     CLIENTS ||--o{ CLIENT_ASSIGNMENTS : historial
     BRANCHES ||--o{ CLIENT_ASSIGNMENTS : asigna
@@ -40,6 +45,8 @@ erDiagram
     PAYMENTS ||--o| RECEIPTS : acredita
     PAYMENTS o|--o| CASH_MOVEMENTS : origina
     BRANCHES ||--o{ CASH_MOVEMENTS : contabiliza
+    BRANCHES ||--o{ CASH_SESSIONS : abre
+    CASH_SESSIONS o|--o{ CASH_MOVEMENTS : concilia
     MEMBERSHIPS ||--o{ ATTENDANCE : habilita
     BRANCHES ||--o{ EQUIPMENT : aloja
     EQUIPMENT ||--o{ MAINTENANCE : requiere
@@ -49,13 +56,16 @@ erDiagram
     CLIENTS ||--o{ GOALS : persigue
     CLIENTS ||--o{ ROUTINES : recibe
     STAFF_BRANCHES ||--o{ ROUTINES : prescribe
-    ROUTINES ||--o{ ROUTINE_EXERCISES : detalla
+    ROUTINES ||--|{ ROUTINE_DAYS : planifica
+    ROUTINE_DAYS ||--o{ ROUTINE_EXERCISES : detalla
+    MUSCLE_GROUPS ||--o{ EXERCISES : clasifica
     EXERCISES ||--o{ ROUTINE_EXERCISES : prescribe
     ROUTINES o|--o{ WORKOUTS : orienta
     CLIENTS ||--o{ WORKOUTS : ejecuta
     WORKOUTS ||--o{ WORKOUT_SETS : registra
     EXERCISES ||--o{ WORKOUT_SETS : ejecuta
     WORKOUT_SETS ||--o{ VISION_DETECTIONS : observa
+    VISION_DETECTIONS ||--o{ TECHNIQUE_METRICS : cuantifica
     WORKOUTS ||--o{ RECOMMENDATIONS : aporta
     STAFF_BRANCHES o|--o{ RECOMMENDATIONS : revisa
     AUTH_USERS o|--o{ AUDIT_EVENTS : actua
