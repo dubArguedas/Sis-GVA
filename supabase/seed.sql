@@ -87,14 +87,38 @@ insert into receipts(id,payment_id,receipt_number)
 select pg_temp.demo('receipt',i),pg_temp.demo('payment',i),'DEMO-R-'||i
 from generate_series(1,11) i on conflict (id) do nothing;
 
-insert into cash_movements(id,branch_id,responsible_id,payment_id,direction,amount,description)
-select pg_temp.demo('movement',i),p.branch_id,p.received_by,p.id,'income',p.amount,'Cobro demo'
-from generate_series(1,11) i join payments p on p.id=pg_temp.demo('payment',i)
+insert into cash_sessions(id,branch_id,opened_by,opened_at,opening_amount)
+select pg_temp.demo('cash_session',i),pg_temp.demo('branch',i),a.id,
+  least(now(), (select min(m.occurred_at) from cash_movements m
+    where m.branch_id=pg_temp.demo('branch',i) and m.description in ('Cobro demo','Insumos demo'))),100
+from generate_series(1,3) i join demo_accounts a on a.account_number=i+1
+where not exists (select 1 from cash_sessions s where s.id=pg_temp.demo('cash_session',i))
 on conflict (id) do nothing;
 
-insert into cash_movements(id,branch_id,responsible_id,direction,amount,description)
-select pg_temp.demo('expense',i),pg_temp.demo('branch',i),a.id,'expense',25,'Insumos demo'
-from generate_series(1,3) i join demo_accounts a on a.account_number=i+1 on conflict (id) do nothing;
+update cash_movements m set cash_session_id=pg_temp.demo('cash_session',i)
+from generate_series(1,3) i
+where m.cash_session_id is null and m.branch_id=pg_temp.demo('branch',i)
+  and (m.id=pg_temp.demo('expense',i) or m.id in (
+    select pg_temp.demo('movement',payment_number) from generate_series(1,11) payment_number
+  ));
+
+insert into cash_movements(id,branch_id,responsible_id,payment_id,direction,amount,description,cash_session_id)
+select pg_temp.demo('movement',i),p.branch_id,p.received_by,p.id,'income',p.amount,'Cobro demo',
+  pg_temp.demo('cash_session',((i-1)%3)+1)
+from generate_series(1,11) i join payments p on p.id=pg_temp.demo('payment',i)
+where not exists (select 1 from cash_movements where id=pg_temp.demo('movement',i))
+on conflict (id) do nothing;
+
+insert into cash_movements(id,branch_id,responsible_id,direction,amount,description,cash_session_id)
+select pg_temp.demo('expense',i),pg_temp.demo('branch',i),a.id,'expense',25,'Insumos demo',pg_temp.demo('cash_session',i)
+from generate_series(1,3) i join demo_accounts a on a.account_number=i+1
+where not exists (select 1 from cash_movements where id=pg_temp.demo('expense',i))
+on conflict (id) do nothing;
+
+update cash_sessions s
+set closed_by=a.id, closed_at=clock_timestamp(), counted_amount=b.expected_amount
+from demo_accounts a, cash_session_balances b
+where s.id=pg_temp.demo('cash_session',3) and s.id=b.id and a.account_number=4 and s.closed_at is null;
 
 insert into attendance(id,membership_id,client_id,branch_id,recorded_by,attended_on)
 select pg_temp.demo('attendance',i),m.id,m.client_id,m.branch_id,a.id,m.starts_on
@@ -125,6 +149,11 @@ select pg_temp.demo('goal',i),pg_temp.demo('client',i),pg_temp.demo('branch',((i
   'Mejorar fuerza general',private.today()+90,'open'
 from generate_series(1,15) i on conflict (id) do nothing;
 
+insert into muscle_groups(name)
+values ('Piernas'),('Pecho'),('Cadena posterior'),('Espalda'),('Hombros'),
+  ('Bíceps'),('Tríceps'),('Glúteos'),('Pantorrillas'),('Abdomen')
+on conflict (name) do nothing;
+
 insert into exercises(id,name,muscle_group)
 select pg_temp.demo('exercise',i),name,muscle_group from (values
   (1,'Sentadilla','Piernas'),(2,'Press de banca','Pecho'),(3,'Peso muerto','Cadena posterior'),
@@ -134,14 +163,23 @@ select pg_temp.demo('exercise',i),name,muscle_group from (values
   (13,'Elevación de talones','Pantorrillas'),(14,'Flexión','Pecho'),(15,'Encogimiento abdominal','Abdomen')
 ) e(i,name,muscle_group) on conflict (id) do nothing;
 
-insert into routines(id,client_id,branch_id,trainer_assignment_id,name)
-select pg_temp.demo('routine',i),a.client_id,a.branch_id,a.trainer_assignment_id,'Rutina demo '||i
+insert into routines(id,client_id,branch_id,trainer_assignment_id,name,assigned_from)
+select pg_temp.demo('routine',i),a.client_id,a.branch_id,a.trainer_assignment_id,'Rutina demo '||i,private.today()-7
 from generate_series(1,5) i join client_assignments a on a.id=pg_temp.demo('assignment',i)
 on conflict (id) do nothing;
 
-insert into routine_exercises(id,routine_id,exercise_id,position,prescribed_sets,prescribed_reps,prescribed_weight_kg)
+insert into routine_days(id,routine_id,day_number,label)
+select pg_temp.demo('routine_day',i),pg_temp.demo('routine',i),2,'Día 2'
+from generate_series(1,5) i on conflict (id) do nothing;
+
+update routine_exercises e set routine_day_id=pg_temp.demo('routine_day',i),position=1
+from generate_series(1,5) i
+where e.id=pg_temp.demo('prescription',3*i) and e.routine_day_id=pg_temp.demo('routine',i);
+
+insert into routine_exercises(id,routine_id,exercise_id,position,prescribed_sets,prescribed_reps,prescribed_weight_kg,routine_day_id)
 select pg_temp.demo('prescription',3*(i-1)+j),pg_temp.demo('routine',i),
-  pg_temp.demo('exercise',3*(i-1)+j),j,3,8,20
+  pg_temp.demo('exercise',3*(i-1)+j),case when j=3 then 1 else j end,3,8,20,
+  case when j=3 then pg_temp.demo('routine_day',i) else pg_temp.demo('routine',i) end
 from generate_series(1,5) i cross join generate_series(1,3) j on conflict (id) do nothing;
 
 insert into workouts(id,routine_id,client_id,branch_id,performed_at,is_test)
@@ -156,6 +194,10 @@ on conflict (id) do nothing;
 
 insert into vision_detections(id,workout_set_id,model_version,detected_reps,confidence,is_test)
 values (pg_temp.demo('detection',1),pg_temp.demo('set',1),'demo-fixture',9,0.92,true)
+on conflict (id) do nothing;
+
+insert into technique_metrics(id,detection_id,metric_code,measured_value,unit)
+values (pg_temp.demo('technique',1),pg_temp.demo('detection',1),'knee_flexion',92.5,'deg')
 on conflict (id) do nothing;
 
 insert into recommendations(id,workout_id,client_id,branch_id,model_version,recommendation,evidence,is_test)
