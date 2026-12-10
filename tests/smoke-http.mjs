@@ -50,7 +50,8 @@ try {
   assert.deepEqual(data, { status: 'ok', database: 'supabase' });
   const root = await fetch(base, { signal: AbortSignal.timeout(10000) });
   assert.equal(root.status, 200);
-  assert.deepEqual(await root.json(), data);
+  assert.equal(new URL(root.url).pathname, '/login');
+  assert.match(await root.text(), /Iniciar sesión/);
   const invalid = await fetch(`${base}/api/diagnostico`, {
     headers: { Authorization: 'Bearer invalid-token' },
   });

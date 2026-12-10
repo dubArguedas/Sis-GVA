@@ -29,6 +29,8 @@ flowchart LR
     API -. verifica sesión en rutas privadas .-> Auth["Supabase Auth"]
 ```
 
-El módulo de diagnóstico implementa esta división con un lector intercambiable y un adaptador Supabase. `GET /api/diagnostico` y `GET /` ofrecen el mismo diagnóstico.
+El módulo de diagnóstico implementa esta división con un lector intercambiable y un adaptador Supabase. `GET /api/diagnostico` conserva el contrato técnico. La raíz redirige al panel, que pide sesión al entrar.
 
-Las evaluaciones y los entrenamientos son series históricas independientes de las prescripciones. Los reportes derivan de las tablas operativas. Visión y ML tienen entidades de integración y metadatos de versión y procedencia. Expo, las interfaces y los algoritmos se reservan para futuros sprints.
+La web del Sprint 02 usa Server Components y Server Actions. La sesión de Supabase Auth se persiste en cookies HTTP-only y SameSite. El proxy renueva la sesión y el servidor verifica al usuario antes de mostrar las páginas privadas. Las operaciones administrativas comprueban el rol nuevamente en PostgreSQL y las políticas restrictivas excluyen cuentas inactivas.
+
+Las evaluaciones y los entrenamientos son series históricas independientes de las prescripciones. Los reportes derivan de las tablas operativas. Visión y ML tienen entidades de integración y metadatos de versión y procedencia. Expo y los algoritmos se reservan para futuros sprints.

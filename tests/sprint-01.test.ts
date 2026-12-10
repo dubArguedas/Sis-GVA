@@ -14,7 +14,7 @@ async function asUser(sql: string, number: number) {
   return db.transaction(async tx => {
     await tx.exec('set local role authenticated');
     await tx.query(`select set_config('request.jwt.claim.sub', ${account(number)}::text, true)`);
-    return (await tx.query(sql)).rows;
+    return (await tx.query<Record<string, unknown>>(sql)).rows;
   });
 }
 
@@ -154,4 +154,36 @@ test('solo el entrenador autorizado revisa la recomendación sin modificar la ru
   await asUser(review, 5);
   assert.deepEqual(await asUser('select status from gym.recommendations', 9), [{ status: 'approved' }]);
   assert.deepEqual((await db.query('select * from gym.routine_exercises order by id')).rows, before);
+});
+
+test('el portal aplica permisos en la base y audita sucursales y asignaciones', async () => {
+  const firstBranch = demo('branch', 1);
+  const secondBranch = demo('branch', 2);
+  const employee = account(2);
+  const context = async (user: number) => {
+    const result = await asUser('select public.portal_context() as portal', user);
+    return result[0].portal as { branches: { code: string }[] } | null;
+  };
+  assert.equal((await context(1))?.branches.length, 3);
+  assert.deepEqual((await context(2))?.branches.map(b => b.code), ['DEMO-CEN']);
+  assert.deepEqual((await context(10))?.branches.map(b => b.code), ['DEMO-SUR']);
+  await assert.rejects(asUser("select public.portal_users('','','',1)", 2), { code: '42501' });
+  await assert.rejects(asUser("select public.portal_save_branch(null,'AUDIT','Sede QA','Av. QA','',true)", 5), { code: '42501' });
+  const [saved] = await asUser("select public.portal_save_branch(null,'AUDIT','Sede QA','Av. QA','1234',true) as id", 1);
+  const branch = saved.id as string;
+  assert.equal((await context(2))?.branches.length, 1);
+  await asUser(`select public.portal_save_branch('${branch}','AUDIT','Sede QA editada','Av. QA','5678',false)`, 1);
+  assert.equal(await count(`select count(*)::int total from gym.audit_events where table_name='branches' and row_id='${branch}'`), 2);
+  await asUser(`select public.portal_assign_staff(${employee},${secondBranch},'reception')`, 1);
+  assert.equal((await context(2))?.branches.length, 2);
+  const { rows } = await db.query<{ id: string }>(`select a.id from gym.staff_branches a join gym.staff s on s.id=a.staff_id
+    where s.profile_id=${employee} and a.branch_id=${secondBranch}`);
+  await asUser(`select public.portal_revoke_assignment('${rows[0].id}')`, 1);
+  assert.equal((await context(2))?.branches.length, 1);
+  await assert.rejects(asUser(`select public.portal_update_user(${account(1)},'Dueño',false,false)`, 1), { code: '23514' });
+  await asUser(`select public.portal_update_user(${employee},'Recepción QA',false,false)`, 1);
+  assert.equal(await context(2), null);
+  assert.equal((await asUser(`select id from gym.branches where id=${firstBranch}`, 2)).length, 0);
+  const [directory] = await asUser("select public.portal_users('Recepción QA','reception','inactive',1) as result", 1);
+  assert.equal((directory.result as { total: number }).total, 1);
 });
