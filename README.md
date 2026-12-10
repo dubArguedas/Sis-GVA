@@ -11,7 +11,9 @@ npm ci
 npm run dev
 ```
 
-Abre [127.0.0.1:3000](http://127.0.0.1:3000/). La raíz y `/api/diagnostico` consultan el estado de Supabase. Con un JWT de Supabase Auth enviado como `Authorization: Bearer <token>`, la API devuelve un resumen de las filas visibles para ese usuario. Las pruebas SQL usan PostgreSQL embebido en un entorno aislado.
+Abre [localhost:3000](http://localhost:3000/) e inicia sesión. El endpoint `/api/diagnostico` consulta el estado de Supabase y, con un JWT enviado como `Authorization: Bearer <token>`, devuelve un resumen limitado por RLS. Las pruebas SQL usan PostgreSQL embebido en un entorno aislado.
+
+Para recuperación por correo, configura `APP_URL` con la URL que se usa en el navegador y añade `APP_URL/auth/confirmar` a las URL de redirección permitidas en Supabase Auth. En producción usa una URL HTTPS. Las cuentas ficticias con dominio `example.test` sirven para verificar sesión y permisos. La entrega de correos requiere una cuenta de prueba con buzón accesible y transporte de correo configurado.
 
 ```powershell
 npm test

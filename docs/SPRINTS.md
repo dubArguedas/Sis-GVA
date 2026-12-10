@@ -27,7 +27,13 @@ SisGym tiene 37 tablas con RLS y 5 migraciones. El seed conserva 23 cuentas, 15 
 
 La revisión defensiva cubrió permisos de caja por sucursal, alcance de la vista de asignación de roles, separación de evidencia ficticia y privilegios de las vistas. `npm audit` informó cero vulnerabilidades. El aviso de Supabase sobre la protección contra contraseñas filtradas sigue vigente porque SisGym está en el plan Free y esa función se habilita desde Pro. La revocación de credenciales compartidas en chats requiere gestión desde la cuenta propietaria.
 
-# Sprint 02 · Arquitectura por capas y calidad
+# Sprint 02 · Autenticación, roles y sucursales
+
+La web incorpora inicio y cierre de sesión, recuperación de contraseña, panel adaptable, administración de usuarios y un directorio de sucursales. El dueño puede registrar, editar y dar de baja una sucursal, y asignar o retirar permisos de recepción y entrenamiento por sede. Cada rol recibe las opciones de navegación de su ámbito.
+
+El acceso se valida en el servidor y los cambios administrativos quedan en auditoría. La migración de acceso web mantiene las cuentas ficticias del Sprint 01. El envío de recuperación de extremo a extremo se verifica con un buzón de prueba y una redirección configurada en Supabase.
+
+## Arquitectura y calidad existentes
 
 - La API de diagnóstico, su caso de uso, la composición y el lector PostgreSQL están separados por responsabilidad.
 - Las pruebas verifican que el lector se pueda sustituir y que las dependencias de aplicación y dominio apunten hacia dentro del módulo.

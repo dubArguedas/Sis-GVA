@@ -16,6 +16,8 @@ El esquema `private` alberga funciones auxiliares. Las funciones privilegiadas f
 
 `user_branch_roles`, `routine_assignments`, `workout_exercises`, `membership_promotions` y `recommendation_decisions` derivan de las filas operativas. Las vistas de evidencia para integraciones futuras requieren sesiones confirmadas y excluyen las muestras de prueba. `technique_evidence` también exige detecciones confirmadas por el cliente. El catálogo de roles alimenta las políticas de caja y planificación.
 
+La migración `20261210042348_gym_web_access.sql` añade estado de perfiles y sucursales, contacto de sucursales y fecha de revocación de asignaciones. Las RPC `portal_*` consultan el acceso del usuario y concentran las operaciones del dueño. La auditoría registra cambios de sucursal, perfil y asignación.
+
 ## Diagrama entidad-relación
 
 ```mermaid

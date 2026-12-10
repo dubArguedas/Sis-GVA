@@ -2,6 +2,7 @@
 
 - La fecha de negocio se calcula en `America/La_Paz`. Los eventos conservan instantes con `timestamptz`.
 - Los cambios de sucursal o entrenador se representan cerrando la asignación anterior y creando una fila nueva. Cada cliente admite una asignación abierta.
+- El dueño administra todas las sucursales. La baja de una sucursal conserva sus registros y retira el acceso operativo. Las asignaciones de empleados se revocan sin borrar su historial. Desactivar una cuenta corta el acceso a SisGym, incluso si todavía tiene un token válido. Un dueño no puede quitar su propio acceso global.
 - La vigencia se cuenta con ambos extremos incluidos. El 5 de enero más un mes cubre hasta el 4 de febrero. El pase diario cubre la misma fecha y la clave única permite una asistencia por membresía y fecha.
 - **Política provisional de fin de mes.** Si el día de inicio falta en el mes de destino, PostgreSQL ajusta al último día de ese mes y después se resta un día. El 31 de enero de 2026 termina el 27 de febrero y el 31 de enero de 2028 termina el 28 de febrero. La validez comercial de esos casos requiere decisión del dueño del producto antes de fijar la regla definitiva.
 - El contrato conserva duración, fecha final y precio histórico. En el alta se toma el precio vigente al comienzo y se valida la cobertura de la promoción. Una renovación enlaza la membresía anterior del mismo cliente y comienza después de su vencimiento.
